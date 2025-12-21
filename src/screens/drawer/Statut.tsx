@@ -1,10 +1,35 @@
-import React from "react";
+import React, {useState, useEffect} from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Label from "../../components/common/Label";
 import Icone from "../../components/common/Icon";
 import Button from "../../components/common/Button";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function Statut({navigation}){
+
+
+const [userData, setUserData] = useState(null)
+
+
+    async function InfosLogin(){
+        setUserData(null)
+
+        try{
+        const data = await AsyncStorage.getItem('infosLogin')
+        if (data){
+            const infos = JSON.parse(data)
+            setUserData(infos)
+        }
+        } catch(e){
+        console.log('erreur recup info login')
+        }
+        
+    }
+
+    useEffect(()=>{
+      InfosLogin()
+    }, [])
+
     return(
         <>
         <View style={{ backgroundColor: 'blue'}}>
@@ -26,22 +51,26 @@ export default function Statut({navigation}){
                 </View>
             </View>
         
-        <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
-            <Label text={'Information de connexion'} style={styles.infoMain} />
-            <View>
-                <Label text={'Username'} style={styles.info} />
-                <View style={styles.label}>
-                    <Label text={'admin'} style={styles.infol} />
+        {userData ? (
+            <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+                <Label text={'Information de connexion'} style={styles.infoMain} />
+                <View>
+                    <Label text={'Username'} style={styles.info} />
+                    <View style={styles.label}>
+                        <Label text={`${userData.username}`} style={styles.infol} />
+                    </View>
                 </View>
-            </View>
 
-            <View>
-                <Label text={'mot de passe'} style={styles.info} />
-                <View style={styles.label}>
-                    <Label text={'.....'} style={styles.infol} />
+                <View>
+                    <Label text={'mot de passe'} style={styles.info} />
+                    <View style={styles.label}>
+                        <Label text={`${userData.password}`} style={styles.infol} />
+                    </View>
                 </View>
             </View>
-        </View>
+        ):(
+            <Text>Erreur de chargement</Text>
+        )}
         </>
     )
 }

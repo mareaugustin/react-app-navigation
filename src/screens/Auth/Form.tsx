@@ -4,6 +4,8 @@ import FormUserName from "../../components/specific/Auth/FormUserName";
 import FormPassword from "../../components/specific/Auth/FormPassword";
 import Label from "../../components/common/Label";
 import Button from "../../components/common/Button";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
 
 
 export default function Formulaire({navigation}){
@@ -16,29 +18,32 @@ export default function Formulaire({navigation}){
     const [loading, setLoading] = useState(false)
 
 
+    const login = {
+        username,
+        password
+    }
+
     function handleConnect(){
         setLoading(true)
 
-        if(username !== 'admin' || password !== 'admin'){
-            setError('Nom d\'utilisateur ou mot de passe incorrect')
-            setLoading(false)
-            return
-        }
-
-        if(username === 'admin' && password === 'admin'){
+        if(username && password){
             setTimeout(()=> {
                 setMessage('Connexion réussie')
 
             setUsername('')
             setPassword('')
             }, 1000)
-            
 
+            AsyncStorage.setItem('infosLogin', JSON.stringify(login))
+            
             setTimeout(() => {
-                setLoading(false)
             navigation.replace('content')
-            }, 1500);
+            setLoading(false)
+            }, 1300); 
         }
+
+
+        
     }
 
     return(

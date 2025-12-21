@@ -4,6 +4,7 @@ import AjoutInput from "../../components/specific/home/AjoutInput";
 import Button from "../../components/common/Button";
 import Label from "../../components/common/Label";
 import Icone from "../../components/common/Icon";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 export default function AjouterEtudiant({route, navigation}){
 
@@ -17,12 +18,21 @@ export default function AjouterEtudiant({route, navigation}){
     const[loading, setLoading] = useState(false);
 
 
-    function handleAdd(){
+    async function handleAdd(){
         setLoading(true)
 
-        const etudiant = {nom, prenom, age, filiere, genre}
+        const etudiant = {
+            id: Date.now().toString(),
+            nom, 
+            prenom, 
+            age, 
+            filiere, 
+            genre
+        }
         
         route.params.Ajouter(etudiant); 
+
+
         setTimeout(()=>{
         setMessage('Ajout réussi')
         setNom('')

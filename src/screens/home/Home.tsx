@@ -1,19 +1,63 @@
 import React, { useState, useEffect } from "react";
-import { View, FlatList, Text, StyleSheet, TouchableOpacity, Image, Alert } from "react-native";
+import { View, FlatList, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Image, Alert } from "react-native";
 import Button from "../../components/common/Button";
 import Label from "../../components/common/Label";
 import Liste from "../../components/specific/home/Liste";
 import Icone from "../../components/common/Icon";
-import Icon from 'react-native-vector-icons/FontAwesome'
+// import Icon from 'react-native-vector-icons/FontAwesome'
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 
 
 export default function Home({ navigation }) {
 
 const [tasks, setTasks] = useState([])
+const [userData, setUserData] = useState(null)
+const [loading, setLoading] = useState(true)
+
+  async function InfosLogin(){
+    setUserData(null)
+
+    try{
+      const data = await AsyncStorage.getItem('infosLogin')
+      if (data){
+        const infos = JSON.parse(data)
+        setUserData(infos)
+      }
+    } catch(e){
+      console.log('erreur recup info login')
+    }
+    
+  }
+
+
+  async function ChargerListe() {
+    setLoading(true);
+    try {
+      const data = await AsyncStorage.getItem('list');
+      if (data) {
+        setTasks(JSON.parse(data));
+      }
+    } catch (e) {
+      console.log('Erreur chargement de la liste des étudiants');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+    useEffect(()=>{
+      InfosLogin()
+      ChargerListe();
+    }, [])
+
+  useEffect(() => {
+    AsyncStorage.setItem('list',JSON.stringify(tasks));
+    console.log(tasks)
+  }, [tasks]);
+
 
   function Ajouter(etudiant){
-    setTasks([...tasks, {id: Date.now().toString(), etudiant}]);
+    setTasks([...tasks, {...etudiant}]);
   }
 
     function handleDelete(id) {
@@ -38,8 +82,6 @@ const [tasks, setTasks] = useState([])
     }; 
 
 
-  
-
   return (
     <>
     <View style={{ backgroundColor: 'blue'}}>
@@ -56,12 +98,36 @@ const [tasks, setTasks] = useState([])
             
             <View>
 
-                <Label style={styles.titleMain} text={'Accueil'} />
+                <Label style={styles.titleMain} 
+                  text={
+                    <>
+                    
+                      {userData ? (
+                        
+                        <>
+                          <Label 
+                            style={null}
+                            text={
+                              <> 
+                                Bienvenu {userData.username} !
+                              </>
+                            }
+                          />
+                        </>
+                      ):(
+                        <Label style={null} text={'Bienvenu !'} />
+                      )}
+                    </>
+                  } 
+                />
             </View>
         </View>
     </View>
    
     <View style={styles.container}>
+
+
+
         <View style={styles.mainContainer}>
             <Label style={styles.title} text={'Liste des étudiants'} />
 
@@ -71,22 +137,28 @@ const [tasks, setTasks] = useState([])
                 disabled={false}
                 Children={
                     
-                    <Label style={styles.buttonText} text={'Ajouter un étudiant'} />
+                    <Icone nom={'plus'} taille={20} couleur={'white'} onPress={null} /> 
                 }
             />
 
             
+
+            
         </View>
 
-      <FlatList
-        data={tasks}
-        keyExtractor={item => item.id}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => 
-            <Liste item={item} onPress={() => handleDelete(item.id)}/>
-        
-        }
-      />
+      
+      { tasks.length === 0 ? (
+        <Label text={'Aucun étudiant ajouté pour le moment.'} style={styles.vide} />
+      ) : (
+        <FlatList
+          data={tasks}
+          keyExtractor={item => item.id}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => 
+              <Liste item={item} onPress={() => handleDelete(item.id)}/>
+          }
+        />
+      )}
     </View>
      </>
   );
@@ -99,8 +171,42 @@ const styles = StyleSheet.create({
     padding: 20,
     position: 'relative'
   },
+
+  loading:{
+    flex:1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  welcomeContainer:{
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5
+  },
+  welcome:{
+    fontStyle: 'italic',
+    color: 'gray',
+    fontSize: 20,
+    marginBottom: 15,
+    textAlign: 'center'
+  },
+
+  vide:{
+    flex:1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontStyle: 'italic',
+    color: 'gray',
+    fontSize: 18,
+    textAlign: 'center'
+  },
+
   mainContainer:{
-    marginBottom: 25
+    marginBottom: 25,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    
   }, 
 
   title: {
@@ -110,15 +216,15 @@ const styles = StyleSheet.create({
   },
   titleMain: {
     fontSize: 24,
-    fontWeight: 'bold',
     textAlign: 'center',
+    fontStyle: 'italic',
     color: 'white'
   },
   button: {
-    marginTop: 20,
     padding: 12,
     backgroundColor: 'blue',
-    borderRadius: 8,
+    width:50,
+    borderRadius: 5,
     alignItems: 'center'
   },
   buttonText: {

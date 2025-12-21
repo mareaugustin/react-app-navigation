@@ -2,6 +2,7 @@ import React from "react";
 import Label from "../../common/Label";
 import Button from "../../common/Button";
 import { View, Image, StyleSheet } from "react-native";
+import Icone from "../../common/Icon";
 
 
 
@@ -17,14 +18,14 @@ export default function Liste({item, onPress}){
                 <View style={styles.textContainer}>
                     <View style={styles.nameContainer}>
                         <Label style={styles.nameText}
-                            text={`${item.etudiant.nom} ${item.etudiant.prenom}`}
+                            text={`${item.nom} ${item.prenom}`}
                         />
                     </View>
 
                     <View style={styles.ageContainer}>
                         <Label style={styles.ageLabel} text={'Filiere: '} />
                         <Label style={styles.ageValue}
-                            text={`${item.etudiant.filiere}`}
+                            text={`${item.filiere}`}
                         />
                     </View>
                     
@@ -32,13 +33,13 @@ export default function Liste({item, onPress}){
                             <View style={{ flexDirection: 'row'}}>
                             <Label style={styles.ageLabel} text={'Genre: '} />
                             <Label style={styles.ageValue}
-                                text={`${item.etudiant.genre}`}
+                                text={`${item.genre}`}
                             />
                         </View>
                         <View style={{flexDirection: 'row', marginLeft: 10, marginTop: 2}}>
                             <Label style={styles.ageLabel} text={'Âge: '}  />
                             <Label style={styles.ageValue}
-                                text={`${item.etudiant.age} ans`}
+                                text={`${item.age} ans`}
                             />
                         </View>
                         
@@ -54,13 +55,16 @@ export default function Liste({item, onPress}){
                 disabled={false}
                 Children={
                     
-                    <Label style={styles.deleteIcon} text={'🗑️'} />
+                    <Label style={styles.deleteIcon} text={
+                        <> 
+                        <Icone nom={'trash'} taille={20} couleur={'white'} onPress={null} />
+                        </> 
+                    } />
                 }
             />
         </View>
     )
 }
-
 
 
 const styles = StyleSheet.create({

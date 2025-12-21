@@ -17,6 +17,8 @@ import Formulaire from './src/screens/Auth/Form';
 // import Profile from './src/screens/drawer/Profile';
 import Profile from './src/screens/drawer/Profile';
 import Statut from './src/screens/drawer/Statut';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Deconnexion } from './src/logout/logout';
 
 const AppStack = createNativeStackNavigator()
 const HomeStack = createNativeStackNavigator()
@@ -72,6 +74,8 @@ function AppContent(){
   )
 }
 
+
+
 function CustomDrawerContent(props){
   return(
     <DrawerContentScrollView{...props}>
@@ -99,7 +103,7 @@ function CustomDrawerContent(props){
 
       <DrawerItem 
         label='Déconnexion'
-        onPress={()=>props.navigation.replace('login')}
+        onPress={()=>Deconnexion(props.navigation)}
       />
     </DrawerContentScrollView>
   )
