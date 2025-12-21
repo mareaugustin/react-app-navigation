@@ -32,8 +32,8 @@ export default function Statistiques(){
     }, [stats])
 
     const total = stats.length;
-    const hommes = stats.filter(item => item.genre === "Homme").length;
-    const femmes = stats.filter(item => item.genre === "Femme").length;
+    const hommes = stats.filter(item => item.genre?.toLowerCase() === "homme").length;
+    const femmes = stats.filter(item => item.genre?.toLowerCase() === "femme").length;
 
     return(
         <>
